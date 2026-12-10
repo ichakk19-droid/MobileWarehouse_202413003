@@ -16,7 +16,7 @@ export default function ProfileScreen() {
  
         <View style={styles.avatar}> 
           <Text style={styles.avatarText}> 
-            M 
+            S
           </Text> 
         </View> 
  
