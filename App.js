@@ -25,9 +25,7 @@ export default function App() {
           headerShown: false,
 
           tabBarStyle: {
-            height: 75,
             paddingTop: 5,
-            paddingBottom: 10,
             backgroundColor: '#FFFFFF',
             borderTopColor: '#F3B9CC',
           },

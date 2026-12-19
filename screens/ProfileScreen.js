@@ -76,91 +76,93 @@ export default function ProfileScreen() {
   ); 
 } 
  
-const styles = StyleSheet.create({ 
- 
-  container: { 
-    flex: 1, 
-    backgroundColor: '#f4f7fb', 
-    paddingHorizontal: 20, 
-    paddingTop: 55, 
-  }, 
- 
-  profileHeader: { 
-    alignItems: 'center', 
-    marginBottom: 25, 
-  }, 
- 
-  avatar: { 
-    width: 90, 
-    height: 90, 
-    borderRadius: 45, 
-    backgroundColor: '#1769aa', 
-    alignItems: 'center', 
-    justifyContent: 'center', 
-    marginBottom: 12, 
-  }, 
- 
-  avatarText: { 
-    color: '#ffffff', 
-    fontSize: 34, 
-    fontWeight: '800', 
-  }, 
- 
-  name: { 
-    fontSize: 22, 
-    fontWeight: '800', 
-    color: '#17324d', 
-  }, 
- 
-  nim: { 
-    fontSize: 13, 
-    color: '#2878b5', 
-    marginTop: 4, 
-  }, 
- 
-  prodi: { 
-    fontSize: 13, 
-    color: '#6b7280', 
-    marginTop: 3, 
-  }, 
- 
-  card: { 
-    backgroundColor: '#ffffff', 
-    borderRadius: 16, 
-    padding: 18, 
-    marginBottom: 15, 
-  }, 
- 
-  sectionTitle: { 
-    fontSize: 16, 
-    fontWeight: '800', 
-    color: '#17324d', 
-    marginBottom: 15, 
-  }, 
- 
-  row: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    paddingVertical: 10, 
-    borderBottomWidth: 1, 
-    borderBottomColor: '#edf0f3', 
-  }, 
- 
-  label: { 
-    fontSize: 12, 
-    color: '#6b7280', 
-  }, 
- 
-  value: { 
-    fontSize: 12, 
-    fontWeight: '700', 
-    color: '#17324d', 
-  }, 
- 
-  description: { 
-    fontSize: 13, 
-    lineHeight: 21, 
-    color: '#6b7280', 
-  }, 
- 
+const styles = StyleSheet.create({
+
+  container: {
+    flex: 1,
+    backgroundColor: '#FFF5F8',
+    paddingHorizontal: 20,
+    paddingTop: 55,
+  },
+
+  profileHeader: {
+    alignItems: 'center',
+    marginBottom: 25,
+  },
+
+  avatar: {
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: '#7899C2',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 12,
+  },
+
+  avatarText: {
+    color: '#FFFFFF',
+    fontSize: 34,
+    fontWeight: '800',
+  },
+
+  name: {
+    fontSize: 22,
+    fontWeight: '800',
+    color: '#35445E',
+  },
+
+  nim: {
+    fontSize: 13,
+    color: '#7899C2',
+    marginTop: 4,
+  },
+
+  prodi: {
+    fontSize: 13,
+    color: '#8791A3',
+    marginTop: 3,
+  },
+
+  card: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 25,
+    padding: 18,
+    marginBottom: 15,
+    borderWidth: 1,
+    borderColor: '#EBC5D3',
+  },
+
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: '#35445E',
+    marginBottom: 15,
+  },
+
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#F0DFE6',
+  },
+
+  label: {
+    fontSize: 12,
+    color: '#8791A3',
+  },
+
+  value: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#35445E',
+  },
+
+  description: {
+    fontSize: 13,
+    lineHeight: 21,
+    color: '#8791A3',
+  },
+
 });

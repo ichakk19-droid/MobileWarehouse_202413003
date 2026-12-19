@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
-    backgroundColor: '#f4f7fb',
+    backgroundColor: '#FFF5F8',
     paddingHorizontal: 20,
     paddingTop: 55,
   },
@@ -98,23 +98,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: '800',
-    color: '#17324d',
+    color: '#35445E',
   },
 
   subtitle: {
     fontSize: 13,
-    color: '#6b7280',
+    color: '#8791A3',
     marginTop: 5,
     marginBottom: 25,
   },
 
   card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 25,
     padding: 18,
     flexDirection: 'row',
     alignItems: 'center',
     marginBottom: 14,
+    borderWidth: 1,
+    borderColor: '#EBC5D3',
   },
 
   icon: {
@@ -129,25 +131,25 @@ const styles = StyleSheet.create({
   transactionType: {
     fontSize: 16,
     fontWeight: '800',
-    color: '#17324d',
+    color: '#35445E',
   },
 
   transactionDescription: {
     fontSize: 12,
-    color: '#6b7280',
+    color: '#8791A3',
     marginTop: 4,
   },
 
   total: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1769aa',
+    color: '#7899C2',
     marginTop: 8,
   },
 
   infoCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
+    backgroundColor: '#EAB8CB',
+    borderRadius: 25,
     padding: 18,
     marginTop: 5,
   },
@@ -155,12 +157,12 @@ const styles = StyleSheet.create({
   infoTitle: {
     fontSize: 15,
     fontWeight: '800',
-    color: '#17324d',
+    color: '#543C4A',
   },
 
   infoText: {
     fontSize: 13,
-    color: '#6b7280',
+    color: '#654D5B',
     marginTop: 7,
     lineHeight: 20,
   },
