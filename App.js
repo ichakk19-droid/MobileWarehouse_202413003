@@ -1,5 +1,8 @@
-import React from 'react';
-import { Text } from 'react-native';
+
+import React, { useState, useEffect } from 'react';
+import { Text, View, ActivityIndicator } from 'react-native';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import {
   NavigationContainer,
@@ -14,9 +17,83 @@ import ProductScreen from './screens/ProductScreen';
 import TransactionScreen from './screens/TransactionScreen';
 import ProfileScreen from './screens/ProfileScreen';
 
+import LoginScreen from './screens/LoginScreen';
+import RegisterScreen from './screens/RegisterScreen';
+
 const Tab = createBottomTabNavigator();
 
+const LOGIN_KEY = '@student_app_logged_in';
+
 export default function App() {
+
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [showRegister, setShowRegister] = useState(false);
+  const [isChecking, setIsChecking] = useState(true);
+
+  // Memeriksa status login ketika aplikasi dibuka
+  useEffect(() => {
+    checkLogin();
+  }, []);
+
+  const checkLogin = async () => {
+    try {
+      const status = await AsyncStorage.getItem(LOGIN_KEY);
+
+      if (status === 'true') {
+        setIsLoggedIn(true);
+      }
+    } catch (error) {
+      console.log('Gagal memeriksa login:', error);
+    } finally {
+      setIsChecking(false);
+    }
+  };
+
+  // Logout tanpa menghapus data barang dan transaksi
+  const handleLogout = async () => {
+    try {
+      await AsyncStorage.removeItem(LOGIN_KEY);
+      setIsLoggedIn(false);
+    } catch (error) {
+      console.log('Gagal logout:', error);
+    }
+  };
+
+  // Tampilan saat memeriksa status login
+  if (isChecking) {
+    return (
+      <View style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: '#FFF5F8',
+      }}>
+        <ActivityIndicator size="large" color="#739BC5" />
+      </View>
+    );
+  }
+
+  // Halaman Register
+  if (showRegister) {
+    return (
+      <RegisterScreen
+        onRegisterSuccess={() => setShowRegister(false)}
+        onBackToLogin={() => setShowRegister(false)}
+      />
+    );
+  }
+
+  // Halaman Login
+  if (!isLoggedIn) {
+    return (
+      <LoginScreen
+        onLogin={() => setIsLoggedIn(true)}
+        onRegister={() => setShowRegister(true)}
+      />
+    );
+  }
+
+  // Halaman utama dengan Bottom Tab Navigator
   return (
     <NavigationContainer>
 
@@ -90,7 +167,6 @@ export default function App() {
 
         <Tab.Screen
           name="Profil"
-          component={ProfileScreen}
           options={{
             tabBarLabel: 'Profil',
             tabBarIcon: ({ focused }) => (
@@ -102,7 +178,11 @@ export default function App() {
               </Text>
             ),
           }}
-        />
+        >
+          {() => (
+            <ProfileScreen onLogout={handleLogout} />
+          )}
+        </Tab.Screen>
 
       </Tab.Navigator>
 

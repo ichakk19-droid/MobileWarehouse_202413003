@@ -1,81 +1,90 @@
-import React from 'react'; 
- 
-import { 
-  View, 
-  Text, 
-  StyleSheet, 
-  ScrollView, 
-} from 'react-native'; 
- 
-export default function ProfileScreen() { 
- 
-  return ( 
-    <ScrollView style={styles.container}> 
- 
-      <View style={styles.profileHeader}> 
- 
-        <View style={styles.avatar}> 
-          <Text style={styles.avatarText}> 
-            S
-          </Text> 
-        </View> 
- 
-        <Text style={styles.name}> 
+
+import React from 'react';
+
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TouchableOpacity,
+} from 'react-native';
+
+export default function ProfileScreen({ onLogout }) {
+
+  return (
+    <ScrollView style={styles.container}>
+
+      <View style={styles.profileHeader}>
+
+        <View style={styles.avatar}>
+          <Text style={styles.avatarText}>S</Text>
+        </View>
+
+        <Text style={styles.name}>
           Siti Aisyah
-        </Text> 
- 
-        <Text style={styles.nim}> 
+        </Text>
+
+        <Text style={styles.nim}>
           202413003
-        </Text> 
- 
-        <Text style={styles.prodi}> 
-          Sistem Informasi 
-        </Text> 
- 
-      </View> 
- 
-      <View style={styles.card}> 
- 
-        <Text style={styles.sectionTitle}> 
-          Informasi Akun 
-        </Text> 
- 
-        <View style={styles.row}> 
-          <Text style={styles.label}>Nama</Text> 
-          <Text style={styles.value}>SitiAisyah</Text> 
-        </View> 
- 
-        <View style={styles.row}> 
-          <Text style={styles.label}>NIM</Text> 
-          <Text style={styles.value}>202413003</Text> 
-        </View> 
- 
-        <View style={styles.row}> 
-          <Text style={styles.label}>Program Studi</Text> 
-          <Text style={styles.value}>Sistem Informasi</Text> 
-        </View> 
- 
-      </View> 
- 
-      <View style={styles.card}> 
- 
-        <Text style={styles.sectionTitle}> 
-          Tentang Aplikasi 
-        </Text> 
- 
-        <Text style={styles.description}> 
-          Mobile Warehouse Management System 
-          merupakan aplikasi pembelajaran 
-          React Native yang dikembangkan 
-          secara bertahap. 
-        </Text> 
- 
-      </View> 
- 
-    </ScrollView> 
-  ); 
-} 
- 
+        </Text>
+
+        <Text style={styles.prodi}>
+          Sistem Informasi
+        </Text>
+
+      </View>
+
+      <View style={styles.card}>
+
+        <Text style={styles.sectionTitle}>
+          Informasi Akun
+        </Text>
+
+        <View style={styles.row}>
+          <Text style={styles.label}>Nama</Text>
+          <Text style={styles.value}>SitiAisyah</Text>
+        </View>
+
+        <View style={styles.row}>
+          <Text style={styles.label}>NIM</Text>
+          <Text style={styles.value}>202413003</Text>
+        </View>
+
+        <View style={styles.row}>
+          <Text style={styles.label}>Program Studi</Text>
+          <Text style={styles.value}>Sistem Informasi</Text>
+        </View>
+
+      </View>
+
+      <View style={styles.card}>
+
+        <Text style={styles.sectionTitle}>
+          Tentang Aplikasi
+        </Text>
+
+        <Text style={styles.description}>
+          Mobile Warehouse Management System
+          merupakan aplikasi pembelajaran
+          React Native yang dikembangkan
+          secara bertahap.
+        </Text>
+
+      </View>
+
+      <TouchableOpacity
+        style={styles.logoutButton}
+        onPress={onLogout}
+      >
+        <Text style={styles.logoutText}>
+          Logout
+        </Text>
+      </TouchableOpacity>
+
+    </ScrollView>
+  );
+}
+
 const styles = StyleSheet.create({
 
   container: {
@@ -163,6 +172,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     lineHeight: 21,
     color: '#8791A3',
+  },
+
+  logoutButton: {
+    backgroundColor: '#7899C2',
+    padding: 15,
+    borderRadius: 15,
+    alignItems: 'center',
+    marginBottom: 30,
+  },
+
+  logoutText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '800',
   },
 
 });

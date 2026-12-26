@@ -1,5 +1,4 @@
-
-import React from 'react';
+import React, { useCallback, useState } from 'react';
 
 import {
   View,
@@ -8,14 +7,164 @@ import {
   ScrollView,
   Pressable,
   Alert,
+  Share,
 } from 'react-native';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useFocusEffect } from '@react-navigation/native';
+
+const PRODUCT_KEY = '@mobile_warehouse_products';
+const TRANSACTION_KEY = '@mobile_warehouse_transactions';
+const PO_KEY = '@mobile_warehouse_purchase_orders';
+const OPNAME_KEY = '@mobile_warehouse_opname';
+
 export default function HomeScreen() {
+  const [products, setProducts] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [purchaseOrders, setPurchaseOrders] = useState([]);
+  const [opnames, setOpnames] = useState([]);
+
+  const loadDashboard = async () => {
+    try {
+      const [
+        productData,
+        transactionData,
+        poData,
+        opnameData,
+      ] = await Promise.all([
+        AsyncStorage.getItem(PRODUCT_KEY),
+        AsyncStorage.getItem(TRANSACTION_KEY),
+        AsyncStorage.getItem(PO_KEY),
+        AsyncStorage.getItem(OPNAME_KEY),
+      ]);
+
+      setProducts(productData ? JSON.parse(productData) : []);
+      setTransactions(transactionData ? JSON.parse(transactionData) : []);
+      setPurchaseOrders(poData ? JSON.parse(poData) : []);
+      setOpnames(opnameData ? JSON.parse(opnameData) : []);
+    } catch (error) {
+      console.log('Gagal memuat dashboard:', error);
+      Alert.alert('Error', 'Gagal mengambil data dashboard.');
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadDashboard();
+    }, [])
+  );
+
+  const totalBarang = products.length;
+
+  const totalStok = products.reduce(
+    (total, item) => total + Number(item.stock || 0),
+    0
+  );
+
+  const totalMasuk = transactions
+    .filter(item => item.type === 'Masuk')
+    .reduce((total, item) => total + Number(item.quantity || 0), 0);
+
+  const totalKeluar = transactions
+    .filter(item => item.type === 'Keluar')
+    .reduce((total, item) => total + Number(item.quantity || 0), 0);
+
+  const stokMenipis = products.filter(item => {
+    const minimum = Number(item.minimumStock || 0);
+    return Number(item.stock || 0) <= minimum;
+  }).length;
+
+  const totalPO = purchaseOrders.length;
+
+  const totalOpname = opnames.length;
 
   const handleNotification = () => {
+    Alert.alert('Notifikasi', 'Belum ada notifikasi baru.');
+  };
+
+  const handleExport = async () => {
+    try {
+      const csvEscape = value => {
+        const text = String(value ?? '');
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+
+      let csv = 'LAPORAN DATA BARANG\n';
+      csv += 'Kode Barang,Nama Barang,Kategori,Supplier,Lokasi,Stok,Stok Minimum\n';
+
+      products.forEach(item => {
+        csv += [
+          item.code,
+          item.name,
+          item.category,
+          item.supplier,
+          item.location,
+          item.stock,
+          item.minimumStock,
+        ].map(csvEscape).join(',') + '\n';
+      });
+
+      csv += '\nRIWAYAT TRANSAKSI\n';
+      csv += 'Tanggal,Jenis,Kode Barang,Nama Barang,Jumlah\n';
+
+      transactions.forEach(item => {
+        csv += [
+          item.date,
+          item.type,
+          item.productCode,
+          item.productName,
+          item.quantity,
+        ].map(csvEscape).join(',') + '\n';
+      });
+
+      csv += '\nLAPORAN PURCHASE ORDER\n';
+      csv += 'Tanggal,Kode Barang,Nama Barang,Supplier,Jumlah,Status\n';
+
+      purchaseOrders.forEach(item => {
+        csv += [
+          item.date,
+          item.productCode,
+          item.productName,
+          item.supplier,
+          item.quantity,
+          item.status,
+        ].map(csvEscape).join(',') + '\n';
+      });
+
+      csv += '\nLAPORAN STOCK OPNAME\n';
+      csv += 'Tanggal,Kode Barang,Nama Barang,Stok Sistem,Stok Fisik,Selisih\n';
+
+      opnames.forEach(item => {
+        csv += [
+          item.date,
+          item.productCode,
+          item.productName,
+          item.systemStock,
+          item.physicalStock,
+          item.difference,
+        ].map(csvEscape).join(',') + '\n';
+      });
+
+      await Share.share({
+        title: 'Export Data Gudang',
+        message: csv,
+      });
+    } catch (error) {
+      console.log('Gagal export:', error);
+      Alert.alert('Error', 'Gagal melakukan export data.');
+    }
+  };
+
+  const handleReport = () => {
     Alert.alert(
-      'Notifikasi',
-      'Belum ada notifikasi baru.'
+      'Laporan Gudang',
+      `Total Jenis Barang: ${totalBarang}\n` +
+      `Total Stok: ${totalStok}\n` +
+      `Total Barang Masuk: ${totalMasuk}\n` +
+      `Total Barang Keluar: ${totalKeluar}\n` +
+      `Stok Menipis: ${stokMenipis}\n` +
+      `Purchase Order: ${totalPO}\n` +
+      `Stock Opname: ${totalOpname}`
     );
   };
 
@@ -24,36 +173,22 @@ export default function HomeScreen() {
       style={styles.container}
       showsVerticalScrollIndicator={false}
     >
-
-      {/* HEADER */}
-
       <View style={styles.header}>
         <View>
-          <Text style={styles.smallText}>
-            PT. 202413003
-          </Text>
-
-          <Text style={styles.title}>
-            Dashboard
-          </Text>
+          <Text style={styles.smallText}>PT. 202413003</Text>
+          <Text style={styles.title}>Dashboard</Text>
         </View>
 
         <Pressable
           style={styles.notification}
           onPress={handleNotification}
         >
-          <Text style={styles.notificationIcon}>
-            🔔
-          </Text>
+          <Text style={styles.notificationIcon}>🔔</Text>
         </Pressable>
       </View>
 
-      {/* WELCOME */}
-
       <View style={styles.welcomeCard}>
-        <Text style={styles.welcome}>
-          Halo, Siti Aisyah!
-        </Text>
+        <Text style={styles.welcome}>Halo, Siti Aisyah!</Text>
 
         <Text style={styles.welcomeDescription}>
           Selamat datang di Mobile Warehouse
@@ -61,90 +196,114 @@ export default function HomeScreen() {
         </Text>
       </View>
 
-      {/* STATISTIK */}
-
-      <Text style={styles.sectionTitle}>
-        Ringkasan Gudang
-      </Text>
+      <Text style={styles.sectionTitle}>Ringkasan Gudang</Text>
 
       <View style={styles.statsContainer}>
-
         <View style={styles.statCard}>
           <Text style={styles.statIcon}>📦</Text>
-          <Text style={styles.statNumber}>240</Text>
-          <Text style={styles.statLabel}>Barang</Text>
+          <Text style={styles.statNumber}>{totalBarang}</Text>
+          <Text style={styles.statLabel}>Total Barang</Text>
+        </View>
+
+        <View style={styles.statCard}>
+          <Text style={styles.statIcon}>📊</Text>
+          <Text style={styles.statNumber}>{totalStok}</Text>
+          <Text style={styles.statLabel}>Total Stok</Text>
         </View>
 
         <View style={styles.statCard}>
           <Text style={styles.statIcon}>📥</Text>
-          <Text style={styles.statNumber}>80</Text>
-          <Text style={styles.statLabel}>
-            Barang Masuk
-          </Text>
+          <Text style={styles.statNumber}>{totalMasuk}</Text>
+          <Text style={styles.statLabel}>Total Masuk</Text>
         </View>
 
         <View style={styles.statCard}>
           <Text style={styles.statIcon}>📤</Text>
-          <Text style={styles.statNumber}>40</Text>
-          <Text style={styles.statLabel}>
-            Barang Keluar
-          </Text>
+          <Text style={styles.statNumber}>{totalKeluar}</Text>
+          <Text style={styles.statLabel}>Total Keluar</Text>
         </View>
-
       </View>
 
-      {/* MENU UTAMA */}
-
-      <Text style={styles.sectionTitle}>
-        Menu Utama
-      </Text>
+      <Text style={styles.sectionTitle}>Menu Utama</Text>
 
       <View style={styles.menuContainer}>
-
-        <Pressable style={styles.menuCard}>
+        <View style={styles.menuCard}>
           <Text style={styles.menuIcon}>📦</Text>
           <View>
-            <Text style={styles.menuTitle}>
-              Data Barang
-            </Text>
+            <Text style={styles.menuTitle}>Data Barang</Text>
             <Text style={styles.menuDescription}>
               Kelola data barang gudang
             </Text>
           </View>
-        </Pressable>
+        </View>
 
-        <Pressable style={styles.menuCard}>
+        <View style={styles.menuCard}>
           <Text style={styles.menuIcon}>🔄</Text>
           <View>
-            <Text style={styles.menuTitle}>
-              Transaksi
-            </Text>
+            <Text style={styles.menuTitle}>Transaksi</Text>
             <Text style={styles.menuDescription}>
               Kelola barang masuk dan keluar
             </Text>
           </View>
-        </Pressable>
+        </View>
 
-        <Pressable style={styles.menuCard}>
+        <View style={styles.menuCard}>
           <Text style={styles.menuIcon}>📋</Text>
           <View>
-            <Text style={styles.menuTitle}>
-              Riwayat
-            </Text>
+            <Text style={styles.menuTitle}>Riwayat</Text>
             <Text style={styles.menuDescription}>
               Lihat riwayat transaksi
             </Text>
           </View>
-        </Pressable>
-
+        </View>
       </View>
 
-      {/* INFORMASI */}
+      {/* LAPORAN */}
+      <Text style={styles.sectionTitle}>Laporan Gudang</Text>
+
+      <View style={styles.reportCard}>
+        <View style={styles.reportRow}>
+          <Text style={styles.reportLabel}>Stok Menipis</Text>
+          <Text style={styles.reportValue}>{stokMenipis} barang</Text>
+        </View>
+
+        <View style={styles.reportRow}>
+          <Text style={styles.reportLabel}>Purchase Order</Text>
+          <Text style={styles.reportValue}>{totalPO} pesanan</Text>
+        </View>
+
+        <View style={styles.reportRow}>
+          <Text style={styles.reportLabel}>Stock Opname</Text>
+          <Text style={styles.reportValue}>{totalOpname} pemeriksaan</Text>
+        </View>
+
+        <Pressable
+          style={styles.reportButton}
+          onPress={handleReport}
+        >
+          <Text style={styles.buttonText}>Lihat Laporan Lengkap</Text>
+        </Pressable>
+      </View>
+
+      {/* EXPORT DATA */}
+      <Text style={styles.sectionTitle}>Export Data</Text>
+
+      <View style={styles.exportCard}>
+        <Text style={styles.exportDescription}>
+          Ekspor data barang, transaksi, Purchase Order,
+          dan Stock Opname dalam format CSV.
+        </Text>
+
+        <Pressable
+          style={styles.exportButton}
+          onPress={handleExport}
+        >
+          <Text style={styles.buttonText}>📥 Export Data CSV</Text>
+        </Pressable>
+      </View>
 
       <View style={styles.infoCard}>
-        <Text style={styles.infoTitle}>
-          Informasi
-        </Text>
+        <Text style={styles.infoTitle}>Informasi</Text>
 
         <Text style={styles.infoText}>
           PT. 202413003 menggunakan aplikasi
@@ -154,20 +313,16 @@ export default function HomeScreen() {
         </Text>
       </View>
 
-      <Text style={styles.footer}>
-        PT. 202413003
-      </Text>
+      <Text style={styles.footer}>PT. 202413003</Text>
 
       <Text style={styles.version}>
         Mobile Warehouse Management System
       </Text>
-
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-
   container: {
     flex: 1,
     backgroundColor: '#FFF5F8',
@@ -238,18 +393,20 @@ const styles = StyleSheet.create({
 
   statsContainer: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     marginBottom: 28,
   },
 
   statCard: {
-    width: '31%',
+    width: '48%',
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
     borderColor: '#F3B9CC',
     borderRadius: 15,
     paddingVertical: 17,
     alignItems: 'center',
+    marginBottom: 12,
   },
 
   statIcon: {
@@ -258,13 +415,13 @@ const styles = StyleSheet.create({
   },
 
   statNumber: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '800',
     color: '#739BC5',
   },
 
   statLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: '#7B8494',
     marginTop: 4,
     textAlign: 'center',
@@ -302,6 +459,69 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
 
+  reportCard: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#F3B9CC',
+    borderRadius: 15,
+    padding: 18,
+    marginBottom: 25,
+  },
+
+  reportRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 13,
+  },
+
+  reportLabel: {
+    fontSize: 13,
+    color: '#7B8494',
+  },
+
+  reportValue: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: '#34445C',
+  },
+
+  reportButton: {
+    backgroundColor: '#A9C9E8',
+    borderRadius: 10,
+    padding: 14,
+    alignItems: 'center',
+    marginTop: 5,
+  },
+
+  exportCard: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E6C5D2',
+    borderRadius: 15,
+    padding: 18,
+    marginBottom: 25,
+  },
+
+  exportDescription: {
+    fontSize: 13,
+    color: '#7B8494',
+    lineHeight: 20,
+    marginBottom: 15,
+  },
+
+  exportButton: {
+    backgroundColor: '#739BC5',
+    borderRadius: 10,
+    padding: 14,
+    alignItems: 'center',
+  },
+
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+    fontSize: 13,
+  },
+
   infoCard: {
     backgroundColor: '#F3B9CC',
     borderRadius: 15,
@@ -336,5 +556,4 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginBottom: 30,
   },
-
 });
